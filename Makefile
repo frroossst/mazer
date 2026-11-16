@@ -26,17 +26,14 @@ release:
 latex:
 	cargo build --release -p mazer-cli --features latex
 
-# Features the Rust toolchain emits that wasm-opt (v105) must be told to allow.
-WASM_OPT_FEATURES := --enable-bulk-memory --enable-sign-ext \
-	--enable-nontrapping-float-to-int --enable-mutable-globals \
-	--enable-multivalue --enable-reference-types
-
 # The wasm module and its glue in mazer-wasm/pkg/, plus a copy of the equation
 # search script (assets/mazer-search.js), which mazer.js loads after rendering.
+# wasm-pack runs wasm-opt itself with its own downloaded binaryen (flags in
+# mazer-wasm/Cargo.toml). Do not call the system wasm-opt here: Ubuntu's v105
+# points the `__wbindgen_externrefs` export at the wrong table, and every page
+# then fails with "WebAssembly.Table.set(): Argument 1 is invalid for table".
 wasm:
 	wasm-pack build mazer-wasm --target web --out-dir pkg
-	wasm-opt -Oz --converge $(WASM_OPT_FEATURES) \
-		-o mazer-wasm/pkg/mazer_wasm_bg.wasm mazer-wasm/pkg/mazer_wasm_bg.wasm
 	cp assets/mazer-search.js mazer-wasm/pkg/mazer_search.js
 
 # Where the site lives, and what `make deploy` is allowed to touch there.
