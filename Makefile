@@ -22,6 +22,10 @@ install:
 release:
 	cargo build --release
 
+# The terminal emulator (egui; not built by plain `cargo build`).
+terminal:
+	cargo build --release -p mazer-terminal
+
 # The CLI with LaTeX output (`mazer --target latex`).
 latex:
 	cargo build --release -p mazer-cli --features latex

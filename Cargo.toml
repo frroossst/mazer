@@ -9,8 +9,10 @@ members = [
     "mazer-wasm",
     "mazer-lsp",
     "mazer-dbg",
+    "mazer-terminal",
 ]
-# Plain `cargo build` / `cargo test` skip mazer-dbg (egui); build it with `-p mazer-dbg`.
+# Plain `cargo build` / `cargo test` skip the egui crates mazer-dbg and
+# mazer-terminal; build them with `-p mazer-dbg` / `-p mazer-terminal`.
 default-members = [
     "mazer-syntax",
     "mazer-math",
