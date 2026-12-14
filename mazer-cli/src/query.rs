@@ -101,7 +101,8 @@ fn describe_macro(m: &Macro, sources: &SourceMap) -> String {
 }
 
 /// All hits for `text`, best first: exact name matches, then prefix matches,
-/// then the rest, each alphabetically. `macros` come from `--file`.
+/// then the rest, each alphabetically. `macros` come from `--file`. An empty
+/// `text` matches everything (`mazer query --all`).
 #[must_use]
 pub fn search<'a>(
     text: &str,
@@ -173,6 +174,12 @@ mod tests {
         let tau = hits.iter().find(|h| h.name == "tau").expect("tau");
         assert_eq!(tau.rank, Rank::Exact);
         assert!(tau.text.contains("tau \u{2192} \u{3c4}"), "{}", tau.text);
+    }
+
+    #[test]
+    fn empty_text_lists_everything() {
+        let hits = search("", [], &SourceMap::new());
+        assert_eq!(hits.len(), registry().len() + display_names().len());
     }
 
     #[test]

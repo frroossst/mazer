@@ -43,6 +43,7 @@ Query:
                             `--` ends the options, for a search text that
                             starts with `-`
         --file <note.zr>    Also search that note's macros and aliases
+    mazer query --all       List every keyword and display name
 
 Diagnostics go to stderr, followed by a summary such as
 `1 error, 2 warnings, 1 hint` whenever anything was reported. Columns are
@@ -112,6 +113,7 @@ fn parse_query(args: &[String]) -> Result<Command, UsageError> {
     let mut file = None;
     let mut it = args.iter();
     let mut only_words = false;
+    let mut all = false;
     while let Some(arg) = it.next() {
         if only_words {
             words.push(arg);
@@ -125,6 +127,7 @@ fn parse_query(args: &[String]) -> Result<Command, UsageError> {
             },
             a if a.starts_with("--file=") => file = Some(PathBuf::from(&a["--file=".len()..])),
             "-h" | "--help" => return Ok(Command::Help),
+            "--all" => all = true,
             a if a.starts_with('-') && a.len() > 1 => {
                 return err(format!("unknown option `{a}` for `query`"));
             }
@@ -132,6 +135,14 @@ fn parse_query(args: &[String]) -> Result<Command, UsageError> {
         }
     }
     let text = words.join(" ");
+    if all {
+        // An empty search text matches every entry (see `query::search`).
+        return if text.trim().is_empty() {
+            Ok(Command::Query { text: String::new(), file })
+        } else {
+            err("`--all` takes no search text")
+        };
+    }
     if text.trim().is_empty() {
         return err("`query` needs some text to search for");
     }
@@ -367,6 +378,8 @@ mod tests {
         );
         assert_eq!(q(&["query", "--file=n.zr", "x"]).1, Some("n.zr".into()));
         assert!(usage_err(&["query"]).contains("needs some text"));
+        assert_eq!(q(&["query", "--all"]), (String::new(), None));
+        assert!(usage_err(&["query", "--all", "x"]).contains("takes no search text"));
         assert!(usage_err(&["query", "--file"]).contains("needs a path"));
         assert!(usage_err(&["query", "x", "--bad"]).contains("unknown option"));
         assert_eq!(p(&["query", "--help"]), Ok(Command::Help));
