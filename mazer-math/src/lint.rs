@@ -1,9 +1,9 @@
-//! Checks shared by the `MathML` and `LaTeX` targets for calls that bind
+//! Checks shared by the `MathML`, `LaTeX` and Typst targets for calls that bind
 //! cleanly but are very likely written in an old or wrong shape.
 //!
-//! Both dispatchers call [`call_warnings`] after binding the arguments of a
+//! Every dispatcher calls [`call_warnings`] after binding the arguments of a
 //! keyword call and [`unknown_head`] for a list whose head is not a keyword, so
-//! the two targets (and `check`) report exactly the same thing, once per
+//! the targets (and `check`) report exactly the same thing, once per
 //! occurrence. None of these change what is rendered.
 
 use mazer_syntax::{Diag, DiagCode, Diags, Node, NodeKind, Sym};

@@ -7,6 +7,9 @@ edition = "2024"
 # LaTeX output. Off by default: MathML is the default target and the website
 # wasm build never enables this.
 latex = []
+# Typst math output, for front ends that compile with the `typst` crate. Off by
+# default, like `latex`; this crate never depends on `typst` itself.
+typst = []
 
 [dependencies]
 mazer-syntax = { path = "../mazer-syntax" }

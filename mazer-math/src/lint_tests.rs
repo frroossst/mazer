@@ -16,6 +16,12 @@ fn diags_of(src: &str) -> Vec<Diag> {
         let _ = crate::to_latex(&node, &mut latex);
         assert_eq!(mathml.as_slice(), latex.as_slice(), "LaTeX differs from MathMl for {src}");
     }
+    #[cfg(feature = "typst")]
+    {
+        let mut typst = Diags::new();
+        let _ = crate::to_typst(&node, &mut typst);
+        assert_eq!(mathml.as_slice(), typst.as_slice(), "Typst differs from MathMl for {src}");
+    }
     mathml.as_slice().to_vec()
 }
 

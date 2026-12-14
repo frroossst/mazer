@@ -192,6 +192,17 @@ Keyword inventory (today's list: `mazer-types/src/implfuncs.rs`; today's output:
 - **New:** `quote`; font variants `bb`, `cal`, `frak`, `bold`, `rm`; `cases`.
 - **Calculus argument order changes:** `(integral body var)` / `(integral body var lower upper)`; same for `sum` and `prod`. Variable always required, bounds optional at the end.
 
+#### Typst emitter (`typst` feature)
+
+`pub fn to_typst(node: &Node, diags: &mut Diags) -> String` returns Typst 0.15 math markup for one expression, with no surrounding `$` (a front end wraps it as `$ ... $` or `$...$` and compiles it with the standard library only). Off by default like `latex`; `mazer-math` never depends on the `typst` crate.
+- Lives in `mazer-math/src/typst.rs` and `mazer-math/src/typst/{algebra,calculus,notation,signs,tests}.rs`, the twin of the LaTeX module: a `Typst` writer with `Latex`'s method names (`expr`, `raw`, `text`, `group`, `frac`, `sub`, `sup`, `fence`, `error`, `finish`), the same dispatch, bare-keyword, function-application and did-you-mean rules, the same `Prec` parenthesisation and exactly the `MathML` diagnostics.
+- **Decision: the emitters are in a table keyed by the keyword's primary name** (`typst::emitter(&Keyword)`, a `LazyLock<HashMap<&str, TypstFn>>`), not in a field on `Keyword`. Adding a field per target was not agreed; aliases resolve to their keyword through the registry, so the primary name is enough. A test fails if a keyword has no Typst emitter or an emitter has no keyword.
+- Output conventions: glyphs as Unicode (`τ`, `≤`, `∫`), never Typst symbol names; a name of more than one character as an upright string (`"gen"`), so it can never be read as a Typst variable or function (`abs`, `vec`); ASCII punctuation in names and lone delimiter glyphs (`⟨`) escaped with `\`; scripts and function arguments always grouped (`x^(2)`, `frac(a, b)`); matched `()`, `[]`, `{}` written plainly (Typst scales them), anything else through `lr(...)`.
+- Whitespace is significant next to text in Typst math (`frac(a, b) "abc"` shows a space), so the emitter writes spaces only around infix operators, after commas, after big operators and around spacing words, plus the ones that keep tokens apart (`x thin`, `1e 2`, `- >`).
+- A prime, `!` or same-kind script after something that ends in a script attaches to that script in Typst (`x_(i)'` is x sub i′), so such a base is wrapped in `class("normal", ...)`, Typst's counterpart of a TeX `{...}` group.
+- `box` and `table` have no math-mode form: they are code expressions (`#box(...)`, `#box(table(...))` with each cell an inline equation), always ended with `;` so following markup cannot continue them. Typst sets every font variant on any argument, so unlike LaTeX `bb`/`cal`/`frak` never warn.
+- Compilability is checked out of band: `write_all_examples_typ` (ignored test, `MAZER_TYPST_OUT=...`) writes every example, exact output, display name and keyword name as display and inline equations for `typst compile`.
+
 ### Notation: alias and macro (`mazer-doc`)
 
 ```lisp
